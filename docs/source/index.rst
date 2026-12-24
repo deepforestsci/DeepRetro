@@ -1,53 +1,47 @@
 DeepRetro: Hybrid LLM Retrosynthesis Framework
 ==============================================
 
-.. image:: _static/deep_retro_fig1.png
-   :alt: DeepRetro Pipeline Overview
-   :align: center
-   :width: 600px
+The DeepRetro2 research workflow combines automated route search with
+chemist-guided planning for large targets. The Python package provides route
+search and candidate screening. The figure also shows a proposed strategy
+for splitting and reassembling complex molecules.
 
-.. admonition:: DeepRetro Framework Overview
+.. image:: _static/deep_retro_fig1.png
+   :alt: Maitotoxin divided into five fragments, with steps for checking reassembly and searching for precursor routes.
+   :align: center
+   :width: 820px
+
+.. admonition:: How to read the four panels
    :class: dropdown
 
-   **(a) The DeepRetro framework:** The process starts with a template-based tool. If it fails, an LLM proposes steps, which undergo validation checks. If proposed molecules are not available in a vendor database, the molecule continues in the pipeline. It then moves into an optional human intervention before recursive evaluation.
+   **(a) Planning modes.** DeepRetro starts with chemist guidance. AutoSolve automates route search, while Centaur pairs a chemist with the planner for larger targets.
 
-   **(b) Molecule checks:** DeepRetro incorporates multiple checks, including Validity checks (valency, allowed atoms), Stability Checks (see Section 5), and Hallucination Checks (verifying that the LLM provides sensible outputs).
+   **(b) Maitotoxin.** The five colored regions mark fragments that can be planned separately.
 
-   **(c) Human interventions:** DeepRetro supports selective regeneration (regenerating erroneous parts), direct interactive guidance (chemists make small changes to fix hallucinations), and other interventions.
+   **(c) Reassembly.** For each proposed cut, identify how the fragments could be joined again. If no reaction supports that step, reconsider the cut.
 
-   **(d) Scalable architecture:** DeepRetro operates a head node that controls several worker nodes. The number of worker nodes can be scaled for complex syntheses.
+   **(d) AutoSolve.** When template search stalls, an agent proposes reactions. An ensemble of checks screens the proposals before search continues on the remaining fragments.
 
-Retrosynthesis—the identification of precursor molecules for a target compound—is pivotal for chemical synthesis, but discovering novel pathways beyond predefined templates remains a challenge.
+From target to route
+--------------------
 
-**DeepRetro** is an open-source, hybrid retrosynthesis planning tool that combines the strengths of conventional template-based/MCTS tools with the generative power of Large Language Models (LLMs) in a step-wise, feedback-driven loop.
+1. **Search for precursors.** AiZynthFinder applies reaction templates to the target molecule.
+2. **Explore alternatives.** If the search stalls, a language model can propose a disconnection.
+3. **Screen candidates.** The configured checks can flag invalid structures or implausible steps. Passing these checks does not establish experimental feasibility.
+4. **Continue the search.** DeepRetro repeats the process for precursors that still need a route.
 
-Key Features
-------------
-
-- **Hybrid Planning:** Integrates standard retrosynthesis tools with LLMs for iterative, stepwise pathway generation.
-- **Dynamic Exploration:** If a standard tool fails, an LLM proposes single-step disconnections, which are rigorously checked for validity, stability, and hallucination.
-- **Recursive Refinement:** Validated precursors are recursively fed back into the pipeline, enabling dynamic pathway exploration and correction.
-- **Human-in-the-Loop:** A graphical user interface (GUI) allows expert chemists to inspect, edit, and provide feedback on generated pathways, controlling hallucinations and AI failures.
-- **Open Source:** The DeepRetro framework and GUI are fully open source, enabling the community to replicate, extend, and apply the tool in drug discovery and materials science.
-
-How It Works
-------------
-
-1. **Attempt Synthesis:** The system first tries to plan a synthesis using a standard tool.
-2. **LLM Assistance:** If unsuccessful, an LLM suggests a single-step retrosynthetic disconnection.
-3. **Rigorous Checks:** Each suggestion is checked for chemical validity, stability, and hallucination.
-4. **Recursive Loop:** Validated precursors are recursively analyzed, allowing for dynamic and corrective exploration.
-5. **Expert Feedback:** Chemists can inspect and refine pathways via the GUI, ensuring reliability and novelty.
+In the separate web application, chemists can inspect candidate routes and
+request changes before running the search again.
 
 .. image:: _static/human_procedure.png
-   :alt: Human-in-the-loop Retrosynthesis
+   :alt: A chemist reviews a route and sends edits back to DeepRetro.
    :align: center
-   :width: 600px
+   :width: 820px
 
-.. admonition:: Chemist Procedure Overview
+.. admonition:: How chemists review a route
    :class: dropdown
 
-   The chemist submits a molecule (M) to DeepRetro, which then generates multiple candidate routes (R1, ..., Rn). The chemist selects a route Ri and checks its feasibility. If it is not feasible, the chemist goes back and chooses another route Rj. If the first step is feasible, the chemist then evaluates the full pathway. If satisfactory, it is chosen as a final output. If the pathway requires modifications, the chemist chooses between modification options like selective regeneration, direct interactive guidance, or adding a protecting group. The chemist then reruns with the chosen edits, and the iterative procedure is repeated.
+   A chemist reviews the first step of a candidate route. If it looks infeasible, the chemist tries another route. Otherwise, they inspect the full pathway and either accept it or request edits. They can regenerate part of the route, guide a change directly, or add a protecting group before running the search again.
 
 Why DeepRetro?
 --------------
