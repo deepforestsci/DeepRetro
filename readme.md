@@ -8,10 +8,8 @@ It combines AiZynthFinder template search with reaction proposals from language 
 ## DeepRetro pipeline
 
 <p align="center">
-  <img src="docs/source/_static/deepretro_pipeline.png" alt="DeepRetro searches for routes with AutoSolve or chemist-guided Centaur planning. A chemist can accept a route or edit a step and rerun the search." width="900"/>
+  <img src="docs/source/_static/deepretro_pipeline.png" alt="When a precursor is unavailable, AutoSolve can continue the search or a chemist can guide the next step. The chemist checks the first step before reviewing the full route." width="900"/>
 </p>
-
-[DeepRetro architecture and worker nodes](docs/source/_static/deep_retro_fig1.png)
 
 ## Planning modes
 
