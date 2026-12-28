@@ -1,39 +1,38 @@
-import rootutils
+"""Run both AZ models on a slice of a target CSV from the repository root."""
 
-root_dir = rootutils.setup_root(".",
-                                indicator=".project-root",
-                                pythonpath=True)
-
-from tqdm import tqdm
-import os
+import argparse
 import json
-from src.utils.parse import format_output
-from src.utils.az import run_az
+import logging
+from pathlib import Path
 
 import pandas as pd
 
-df = pd.read_csv("/home/ubuntu/recursiveLLM/benchmarks/sampled_molecules.csv")
 
-az_model_list = ["Pistachio_100+", "USPTO"]
-for az_model in az_model_list:
-    if not os.path.exists(
-            f"/home/ubuntu/recursiveLLM/results/benchmarking/AZ_paper/{az_model}"
-    ):
-        os.makedirs(
-            f"/home/ubuntu/recursiveLLM/results/benchmarking/AZ_paper/{az_model}"
-        )
-    print(f"Running {az_model}")
-    for i, row in tqdm(df.iterrows(), total=len(df)):
-        if i < 63:
-            print(f"Running {i}")
-            solved, result_dict = run_az(smiles=row['input'],
-                                         az_model=az_model)
-            output_data = format_output(result_dict[0])
-            try:
-                with open(
-                        f"/home/ubuntu/recursiveLLM/results/benchmarking/AZ_paper/{az_model}/{i}.json",
-                        "w") as f:
-                    json.dump(output_data, f, indent=4)
-            except Exception as e:
-                print("Error in molecule:", i)
-                print("Error:", e)
+def main() -> None:
+    """Write one JSON file per model and original CSV row number."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("csv", type=Path)
+    parser.add_argument("--start", type=int, default=0)
+    parser.add_argument("--stop", type=int)
+    parser.add_argument(
+        "--output", type=Path, default=Path("results/benchmarking/AZ_paper")
+    )
+    args = parser.parse_args()
+
+    from src.utils.az import run_az
+    from src.utils.job_context import logger
+    from src.utils.parse import format_output
+
+    logger.set(logging.getLogger(__name__))
+    targets = pd.read_csv(args.csv)["input"].iloc[args.start : args.stop]
+    for model in ("Pistachio_100+", "USPTO"):
+        directory = args.output / model
+        directory.mkdir(parents=True, exist_ok=True)
+        for index, smiles in targets.items():
+            _, routes = run_az(smiles=smiles, az_model=model)
+            result = format_output(routes[0]) if routes else {"steps": []}
+            (directory / f"{index}.json").write_text(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

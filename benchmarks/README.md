@@ -129,3 +129,14 @@ mol_no,input,output,reaction_type,cluster_id
 - The script handles cases where requested samples exceed available molecules
 - Clustering is performed using Euclidean distance on binary fingerprints
 - Random seeds ensure reproducible results across runs
+
+## Run AiZynthFinder on a sample
+
+From the repository root, set `AZ_MODELS_PATH` to the repository-relative
+directory containing the Pistachio_100+ and USPTO model folders. Run
+`uv run python -m benchmarks.az_benchmark benchmarks/sampled_molecules.csv --start 0 --stop 63`.
+The stop row is exclusive. Omit both bounds to process every row.
+
+An empty route scores zero. An exact match requires every reference reactant
+with its original multiplicity. A partial match requires at least one shared
+reactant. Both scores are percentages.
