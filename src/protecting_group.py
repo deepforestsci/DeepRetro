@@ -2243,13 +2243,15 @@ def suggest_protecting_groups(site: ProtectionSite,
     existing_pgs : list[str], optional
         List of protecting groups already present/planned.
     max_suggestions : int
-        Maximum number of suggestions to return.
+        Maximum number of suggestions to return. Must be positive.
         
     Returns
     -------
     list[PGSuggestion]
         List of PGSuggestion objects, ranked by score (highest first).
     """
+    if type(max_suggestions) is not int or max_suggestions < 1:
+        raise ValueError("max_suggestions must be a positive integer")
     if existing_pgs is None:
         existing_pgs = []
 

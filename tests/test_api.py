@@ -45,6 +45,21 @@ class TestApiFunctions(unittest.TestCase):
             os.remove(PARTIAL_JSON_PATH)
         self.app_context.pop()
 
+    def test_preview_rejects_invalid_inputs(self) -> None:
+        for body in (
+            {"smiles": 42},
+            {"smiles": " "},
+            {"smiles": "CCO", "max_suggestions_per_site": -1},
+            {"smiles": "CCO", "max_suggestions_per_site": True},
+        ):
+            with self.subTest(body=body):
+                response = self.client.post(
+                    "/api/preview_protection_sites",
+                    json=body,
+                    headers={"X-API-KEY": self.api_key},
+                )
+                self.assertEqual(response.status_code, 400)
+
     # Tests for save_result and load_result (file operations)
     def test_save_result_creates_file_with_correct_content(self):
         smiles = "CCO"

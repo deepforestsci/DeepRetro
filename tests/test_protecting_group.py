@@ -448,11 +448,13 @@ class TestSuggestProtectingGroups(unittest.TestCase):
             scores = [s.score for s in suggestions]
             self.assertEqual(scores, sorted(scores, reverse=True))
 
-    def test_max_suggestions_parameter(self):
-        """Test that max_suggestions parameter limits results."""
-        sites = identify_protection_sites("CCO")
-        suggestions = suggest_protecting_groups(sites[0], max_suggestions=2)
-        self.assertLessEqual(len(suggestions), 2)
+    def test_max_suggestions_parameter(self) -> None:
+        site = identify_protection_sites("CCO")[0]
+        ranked = suggest_protecting_groups(site)
+        self.assertGreater(len(ranked), 2)
+        self.assertEqual(suggest_protecting_groups(site, max_suggestions=2), ranked[:2])
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            suggest_protecting_groups(site, max_suggestions=-1)
 
     def test_scores_are_in_valid_range(self):
         """Test that all scores are between 0 and 1."""

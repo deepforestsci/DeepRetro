@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, Response, request, jsonify
 from flask_cors import CORS
 from functools import wraps
 from dotenv import load_dotenv
@@ -261,7 +261,7 @@ def health():
 
 @app.route('/api/preview_protection_sites', methods=['POST'])
 @require_api_key
-def preview_protection_sites():
+def preview_protection_sites() -> tuple[Response, int]:
     """
     Endpoint to preview protection sites and get protecting group recommendations.
     
@@ -278,22 +278,21 @@ def preview_protection_sites():
         - sites (list): List of protection site information with recommendations
         - formatted_text (str): Human-readable formatted recommendations
     """
-    data = request.get_json()
-    if not data or 'smiles' not in data:
-        return jsonify({
-            "error":
-            "SMILES string is required. Please include a 'smiles' field"
-        }), 400
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("smiles"), str):
+        return jsonify({"error": "A SMILES string is required"}), 400
 
-    smiles = data['smiles']
-    if not Chem.MolFromSmiles(smiles):
+    smiles = data["smiles"].strip()
+    if not smiles or Chem.MolFromSmiles(smiles) is None:
         return jsonify({"error": "Invalid SMILES string"}), 400
 
     mode = data.get('mode', 'auto')
     if mode not in ['auto', 'hitl']:
         return jsonify({"error": "Mode must be 'auto' or 'hitl'"}), 400
 
-    max_suggestions = data.get('max_suggestions_per_site', 5)
+    max_suggestions = data.get("max_suggestions_per_site", 5)
+    if type(max_suggestions) is not int or max_suggestions < 1:
+        return jsonify({"error": "max_suggestions_per_site must be a positive integer"}), 400
 
     try:
         # Canonicalize and atom-map the molecule first
