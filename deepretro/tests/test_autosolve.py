@@ -430,12 +430,14 @@ class TestRunLlm:
 
 class TestSingleStep:
     def test_az_success(self) -> None:
-        """single_step returns the AZ route when AZ solves the target."""
-        solver = AutoSolver(az_runner=az_solves_all, hallucination_mode="none")
-        route, solved = solver.single_step(ASPIRIN)
+        """A single AZ call can return more than one reaction."""
+        child = reaction_tree("CCO", [solved_route("CC=O")], [0.9])
+        tree = reaction_tree("CCOC", [child, solved_route("C")], [0.8])
+        solver = AutoSolver(
+            az_runner=lambda *_: (True, [tree]), hallucination_mode="none"
+        )
 
-        assert solved is True
-        assert route["smiles"] == ASPIRIN
+        assert solver.single_step("CCOC") == (tree, True)
 
     def test_llm_builds_one_level_tree(self) -> None:
         """single_step builds a one-level tree of unsolved precursors."""

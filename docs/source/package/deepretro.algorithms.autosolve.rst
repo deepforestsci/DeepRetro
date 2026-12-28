@@ -15,8 +15,8 @@ Pipeline
      ├── parse(route_tree)     → format into steps + dependencies
      └── add_metadata(parsed)  → enrich with reagents, conditions, literature
 
-Individual methods can be called separately for finer control. Use
-``single_step()`` for non-recursive one-pass retrosynthesis.
+``single_step()`` returns the full route when AiZynthFinder succeeds.
+Its LLM fallback proposes one reaction and leaves the precursors unsolved.
 
 Example
 -------
