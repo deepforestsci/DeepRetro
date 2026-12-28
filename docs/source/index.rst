@@ -6,14 +6,14 @@ supplied as SMILES. It checks proposed reactions and looks up starting
 materials in vendor databases.
 
 .. image:: _static/deepretro_pipeline.png
-   :alt: DeepRetro searches for precursors, screens proposals and checks availability. DeepRetro2 adds AutoSolve and chemist-guided Centaur planning.
+   :alt: DeepRetro searches for routes with AutoSolve or chemist-guided Centaur planning. A chemist can accept a route or edit a step and rerun the search.
    :align: center
    :width: 900px
 
-`Original DeepRetro architecture and worker nodes <_static/deep_retro_fig1.png>`_
+`DeepRetro architecture and worker nodes <_static/deep_retro_fig1.png>`_
 
-DeepRetro2 planning modes
--------------------------
+Planning modes
+--------------
 
 **AutoSolve** first tries AiZynthFinder. If the search stalls, a language
 model proposes precursors. DeepRetro screens the proposals and repeats the
@@ -23,12 +23,13 @@ search for each remaining precursor.
 where to split the target and how to rejoin the fragments. AutoSolve then
 searches for a route to each fragment.
 
-Route review
-------------
+Human in the loop
+-----------------
 
-A route can pass the automated checks and still fail in the lab. In the web
-application, a chemist can inspect each step, choose another route, or rerun
-the search with a different protecting group or disconnection.
+In the web application, a chemist can accept a route, choose another, or
+edit a step and rerun the search. For example, the chemist can change a
+protecting group or suggest a different disconnection. Automated checks
+cannot establish whether a reaction will work in the lab.
 
 .. image:: _static/human_procedure.png
    :alt: A chemist reviews a route and sends edits back to DeepRetro.
