@@ -7,6 +7,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+import pytest
+
 TESTS_DIR = Path(__file__).parent
 
 POLICY_PROBE = """import socket
@@ -31,10 +33,6 @@ def test_explicit_integration():
     Path("integration-ran").write_text("yes")
 """
 
-E2E_FILES = {
-    "test_az_e2e.py": (TESTS_DIR / "test_az_e2e.py").read_text(encoding="utf-8")
-}
-
 
 def _run_pytest(
     tmp_path: Path, test_files: dict[str, str], *options: str, **env: str
@@ -50,7 +48,7 @@ def _run_pytest(
     environment: dict[str, str] = {**os.environ, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"}
     environment.pop("AZ_TEST_MODELS_DIR", None)
     environment.update(env)
-    return subprocess.run(
+    result = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *options],
         cwd=tmp_path,
         env=environment,
@@ -59,6 +57,8 @@ def _run_pytest(
         timeout=60,
         check=False,
     )
+    assert result.returncode in (0, 1), result.stdout + result.stderr
+    return result
 
 
 def test_unit_tests_cannot_open_sockets(tmp_path: Path) -> None:
@@ -113,42 +113,27 @@ def test_unknown_marker_is_an_error_under_the_project_config(tmp_path: Path) -> 
     assert result.returncode == 2  # pytest.ExitCode.INTERRUPTED: collection error
 
 
-def test_az_e2e_errors_when_models_dir_is_unset(tmp_path: Path) -> None:
-    result = _run_pytest(tmp_path, E2E_FILES, "--run-integration")
+@pytest.mark.parametrize(
+    "setup, message",
+    [
+        ("unset", "Set AZ_TEST_MODELS_DIR"),
+        ("empty", "AZ_TEST_MODELS_DIR has no config.yml"),
+        ("no-extra", "Install the deepretro az extra"),
+    ],
+)
+def test_requested_az_search_fails_without_prerequisites(
+    tmp_path: Path, setup: str, message: str
+) -> None:
+    """An explicit E2E run must fail if it cannot load the search models."""
+    env = {} if setup == "unset" else {"AZ_TEST_MODELS_DIR": str(tmp_path)}
+    source = (TESTS_DIR / "test_az_e2e.py").read_text(encoding="utf-8")
+    if setup == "no-extra":
+        (tmp_path / "config.yml").touch()
+        source += "\nimport sys\nsys.modules['aizynthfinder'] = None\n"
 
-    assert "2 errors" in result.stdout, result.stdout
-    assert (
-        "Set AZ_TEST_MODELS_DIR to a directory with downloaded models" in result.stdout
-    )
-
-
-def test_az_e2e_errors_when_config_yml_is_missing(tmp_path: Path) -> None:
-    empty_dir = tmp_path / "models"
-    empty_dir.mkdir()
     result = _run_pytest(
-        tmp_path, E2E_FILES, "--run-integration", AZ_TEST_MODELS_DIR=str(empty_dir)
+        tmp_path, {"test_az_e2e.py": source}, "--run-integration", **env
     )
 
-    assert "2 errors" in result.stdout, result.stdout
-    assert "AZ_TEST_MODELS_DIR has no config.yml" in result.stdout
-
-
-def test_az_tests_error_when_az_extra_is_missing(tmp_path: Path) -> None:
-    probe = (
-        "import sys\nimport pytest\n\n"
-        "sys.modules['aizynthfinder'] = None  # hide the az extra\n\n\n"
-        "@pytest.mark.integration\n"
-        "def test_needs_az(az_models_dir):\n    pass\n"
-    )
-    models_dir = tmp_path / "models"
-    models_dir.mkdir()
-    (models_dir / "config.yml").write_text("", encoding="utf-8")
-    result = _run_pytest(
-        tmp_path,
-        {"test_probe.py": probe},
-        "--run-integration",
-        AZ_TEST_MODELS_DIR=str(models_dir),
-    )
-
-    assert "1 error" in result.stdout, result.stdout
-    assert "Install the deepretro az extra to run AiZynthFinder tests" in result.stdout
+    assert result.returncode == 1
+    assert message in result.stdout, result.stdout
