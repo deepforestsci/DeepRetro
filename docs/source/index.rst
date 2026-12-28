@@ -6,11 +6,9 @@ supplied as SMILES. It checks proposed reactions and looks up starting
 materials in vendor databases.
 
 .. image:: _static/deepretro_pipeline.png
-   :alt: DeepRetro searches for routes with AutoSolve or chemist-guided Centaur planning. A chemist can accept a route or edit a step and rerun the search.
+   :alt: When a precursor is unavailable, AutoSolve can continue the search or a chemist can guide the next step. The chemist checks the first step before reviewing the full route.
    :align: center
    :width: 900px
-
-`DeepRetro architecture and worker nodes <_static/deep_retro_fig1.png>`_
 
 Planning modes
 --------------
