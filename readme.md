@@ -1,27 +1,22 @@
 # DeepRetro
 
-DeepRetro works backward from a target molecule supplied as SMILES.
-It first searches for a route with AiZynthFinder. If the search stalls,
-a language model proposes precursors. DeepRetro screens these proposals
-and checks whether the precursors are available from vendors.
+DeepRetro uses AiZynthFinder to plan a route from a target molecule given as SMILES.
+If the search stalls, DeepRetro screens precursors proposed by a language
+model and checks their availability from vendors.
 
 [Documentation and tutorials](https://deep-forest-sciences-deepretro.readthedocs-hosted.com/en/latest/)
 
 ## DeepRetro pipeline
 
 <p align="center">
-  <img src="docs/source/_static/deepretro_pipeline.png" alt="When a precursor is unavailable, AutoSolve can continue the search or a chemist can guide the next step. The chemist checks the first step before reviewing the full route." width="900"/>
+  <img src="docs/source/_static/deepretro_pipeline.png" alt="For unavailable precursors, AutoSolve continues the search or a chemist guides the next step." width="900"/>
 </p>
 
 ## Human in the loop
 
-If a precursor is unavailable, AutoSolve can continue the search or a
-chemist can guide the next step in the web application.
-
-The chemist selects a candidate route and checks the first step. If it
-looks infeasible, they try another route. Otherwise, they review the full
-pathway. They can accept it, regenerate just one branch, edit a step
-directly, or change a protecting group and rerun the search.
+A chemist checks the first step before reviewing the full route. If the
+step looks infeasible, they choose another route. Otherwise, they can
+accept the route, regenerate a branch, or edit a step and rerun the search.
 
 <p align="center">
   <img src="docs/source/_static/human_procedure.png" alt="A chemist reviews a route and sends edits back to DeepRetro." width="820"/>
@@ -29,14 +24,12 @@ directly, or change a protecting group and rerun the search.
 
 ## Planning modes
 
-**AutoSolve** repeats the search for each unresolved precursor. It checks
-proposals for molecular validity, stability, and potential hallucinations.
-A complete route still needs experimental validation.
+**AutoSolve** repeats the search for unavailable precursors and screens
+proposals for validity, stability, and hallucinations. Routes still need experimental validation.
 
-**Centaur** is a research workflow for larger targets. A chemist chooses
-where to split the target and checks how the fragments could be rejoined.
-If no suitable reaction is known, the chemist revises the cut. AutoSolve
-then searches for a route to each fragment.
+**Centaur** pairs a chemist with AutoSolve. The chemist chooses where to
+split the target and how to rejoin the fragments. AutoSolve searches for
+a route to each fragment.
 
 ## Quick Setup
 
