@@ -1,16 +1,15 @@
 # DeepRetro
 
-DeepRetro plans synthesis routes by searching backward from a target molecule.
+DeepRetro plans synthesis routes by searching backward from a target molecule supplied as SMILES.
 It combines AiZynthFinder template search with reaction proposals from language models.
 
 [Documentation and tutorials](https://deep-forest-sciences-deepretro.readthedocs-hosted.com/en/latest/)
 
 ## DeepRetro2 research workflow
 
-The DeepRetro2 research workflow combines automated route search with
-chemist-guided planning for large targets. The Python package provides route
-search and candidate screening. The figure also shows a proposed strategy
-for splitting and reassembling complex molecules.
+The Python package searches for routes and screens candidate reactions.
+The DeepRetro2 figure also illustrates a proposed way to split large targets
+into fragments that can be joined again.
 
 <p align="center">
   <img src="docs/source/_static/deep_retro_fig1.png" alt="Maitotoxin divided into five fragments, with steps for checking reassembly and searching for precursor routes." width="820"/>
@@ -29,35 +28,15 @@ for splitting and reassembling complex molecules.
 
 </details>
 
-## From target to route
+## Route review
 
-1. **Search for precursors.** AiZynthFinder applies reaction templates to the target molecule.
-2. **Explore alternatives.** If the search stalls, a language model can propose a disconnection.
-3. **Screen candidates.** The configured checks can flag invalid structures or implausible steps. Passing these checks does not establish experimental feasibility.
-4. **Continue the search.** DeepRetro repeats the process for precursors that still need a route.
-
-In the separate web application, chemists can inspect candidate routes and
-request changes before running the search again.
+A route can pass the automated checks and still fail in the lab. In the web
+application, a chemist can inspect each step, choose another route, or rerun
+the search with a different protecting group or disconnection.
 
 <p align="center">
   <img src="docs/source/_static/human_procedure.png" alt="A chemist reviews a route and sends edits back to DeepRetro." width="820"/>
 </p>
-
-<details>
-<summary><strong>How chemists review a route</strong> (click to expand)</summary>
-
-A chemist reviews the first step of a candidate route. If it looks infeasible, the chemist tries another route. Otherwise, they inspect the full pathway and either accept it or request edits. They can regenerate part of the route, guide a change directly, or add a protecting group before running the search again.
-
-</details>
-
-## What is DeepRetro?
-
-DeepRetro performs retrosynthesis analysis by:
-- Taking a target molecule (in SMILES format) as input
-- Using AI models (Claude 3, DeepSeek-R1) to predict possible precursor molecules
-- Integrating with AiZynthFinder for reaction pathway validation
-- Providing interactive visualization of reaction trees
-- Supporting multiple model configurations and validation checks
 
 ## Quick Setup
 
@@ -69,8 +48,8 @@ DeepRetro performs retrosynthesis analysis by:
 #### Quick Start
 ```bash
 # 1. Clone the repository
-git clone <repository-url>
-cd recursiveLLM
+git clone https://github.com/deepforestsci/DeepRetro.git
+cd DeepRetro
 
 # 2. Set up environment variables
 cp env.example .env
@@ -118,7 +97,7 @@ docker-compose up --build -d
 #### Step 1: Clone and Setup
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/deepforestsci/DeepRetro.git
 cd DeepRetro
 
 # Create conda environment

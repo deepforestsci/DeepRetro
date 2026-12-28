@@ -1,10 +1,9 @@
 DeepRetro: Hybrid LLM Retrosynthesis Framework
 ==============================================
 
-The DeepRetro2 research workflow combines automated route search with
-chemist-guided planning for large targets. The Python package provides route
-search and candidate screening. The figure also shows a proposed strategy
-for splitting and reassembling complex molecules.
+The Python package searches for routes and screens candidate reactions.
+The DeepRetro2 figure also illustrates a proposed way to split large targets
+into fragments that can be joined again.
 
 .. image:: _static/deep_retro_fig1.png
    :alt: Maitotoxin divided into five fragments, with steps for checking reassembly and searching for precursor routes.
@@ -22,34 +21,17 @@ for splitting and reassembling complex molecules.
 
    **(d) AutoSolve.** When template search stalls, an agent proposes reactions. An ensemble of checks screens the proposals before search continues on the remaining fragments.
 
-From target to route
---------------------
+Route review
+------------
 
-1. **Search for precursors.** AiZynthFinder applies reaction templates to the target molecule.
-2. **Explore alternatives.** If the search stalls, a language model can propose a disconnection.
-3. **Screen candidates.** The configured checks can flag invalid structures or implausible steps. Passing these checks does not establish experimental feasibility.
-4. **Continue the search.** DeepRetro repeats the process for precursors that still need a route.
-
-In the separate web application, chemists can inspect candidate routes and
-request changes before running the search again.
+A route can pass the automated checks and still fail in the lab. In the web
+application, a chemist can inspect each step, choose another route, or rerun
+the search with a different protecting group or disconnection.
 
 .. image:: _static/human_procedure.png
    :alt: A chemist reviews a route and sends edits back to DeepRetro.
    :align: center
    :width: 820px
-
-.. admonition:: How chemists review a route
-   :class: dropdown
-
-   A chemist reviews the first step of a candidate route. If it looks infeasible, the chemist tries another route. Otherwise, they inspect the full pathway and either accept it or request edits. They can regenerate part of the route, guide a change directly, or add a protecting group before running the search again.
-
-Why DeepRetro?
---------------
-
-- Identifies viable and potentially novel retrosynthetic routes
-- Enables more automated, reliable, and efficient synthesis planning
-- Facilitates human-AI collaboration for complex molecule synthesis
-- Open source for broad community use and extension
 
 **Get Started**
 ---------------
