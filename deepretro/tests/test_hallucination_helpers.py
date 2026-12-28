@@ -166,6 +166,12 @@ class TestFilterWithChecker:
         assert explanations == ["deacetylation"]
         assert confidence == [0.9]
 
+    def test_string_pathway_keeps_metadata(self) -> None:
+        """The ML checker normalizes a string without losing its score."""
+        checker = build_ml_checker(StubClassifier())
+        result = filter_with_checker(ASPIRIN, [ACETIC_ACID], ["split"], [0.8], checker)
+        assert result == ([[ACETIC_ACID]], ["split"], [0.8])
+
     def test_none_checker_passes_through(self) -> None:
         """A None checker returns the inputs unchanged."""
         pathways, explanations, confidence = filter_with_checker(
