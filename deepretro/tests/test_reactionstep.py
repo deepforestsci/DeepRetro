@@ -135,6 +135,15 @@ def test_graph_joins_product_and_reactants_into_one_graph() -> None:
     assert result[0].num_nodes == 6  # 3 heavy atoms in CCO + 3 in CC.O
 
 
+def test_graph_whitespace_cannot_hide_reactants() -> None:
+    feat = ReactionStepFeaturizer(base_featurizer="molgraphconv")
+    valid, invalid, named = feat.featurize(
+        [("CCO ", " CC.O"), ("CCO ", INVALID_SMILES), ("CCO name", "CC.O")]
+    )
+    assert valid.num_nodes == 6
+    assert invalid.size == named.size == 0
+
+
 def test_graph_featurizer_has_no_feature_dim() -> None:
     feat = ReactionStepFeaturizer(base_featurizer="molgraphconv")
     with pytest.raises(ValueError, match="fixed vector dimension"):
