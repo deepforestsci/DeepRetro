@@ -8,8 +8,10 @@ It combines AiZynthFinder template search with reaction proposals from language 
 ## DeepRetro pipeline
 
 <p align="center">
-  <img src="docs/source/_static/deep_retro_fig1.png" alt="DeepRetro combines template search, language model proposals, molecule checks, vendor lookup and chemist review." width="600"/>
+  <img src="docs/source/_static/deepretro_pipeline.png" alt="DeepRetro searches for precursors, screens proposals and checks availability. DeepRetro2 adds AutoSolve and chemist-guided Centaur planning." width="900"/>
 </p>
+
+[Original DeepRetro architecture and worker nodes](docs/source/_static/deep_retro_fig1.png)
 
 ## DeepRetro2 planning modes
 

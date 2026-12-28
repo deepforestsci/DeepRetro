@@ -5,10 +5,12 @@ DeepRetro plans synthesis routes by working backward from a target molecule
 supplied as SMILES. It checks proposed reactions and looks up starting
 materials in vendor databases.
 
-.. image:: _static/deep_retro_fig1.png
-   :alt: DeepRetro combines template search, language model proposals, molecule checks, vendor lookup and chemist review.
+.. image:: _static/deepretro_pipeline.png
+   :alt: DeepRetro searches for precursors, screens proposals and checks availability. DeepRetro2 adds AutoSolve and chemist-guided Centaur planning.
    :align: center
-   :width: 600px
+   :width: 900px
+
+`Original DeepRetro architecture and worker nodes <_static/deep_retro_fig1.png>`_
 
 DeepRetro2 planning modes
 -------------------------
