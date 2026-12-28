@@ -5,28 +5,21 @@ It combines AiZynthFinder template search with reaction proposals from language 
 
 [Documentation and tutorials](https://deep-forest-sciences-deepretro.readthedocs-hosted.com/en/latest/)
 
-## DeepRetro2 research workflow
-
-The Python package searches for routes and screens candidate reactions.
-The DeepRetro2 figure also illustrates a proposed way to split large targets
-into fragments that can be joined again.
+## DeepRetro pipeline
 
 <p align="center">
-  <img src="docs/source/_static/deep_retro_fig1.png" alt="Maitotoxin divided into five fragments, with steps for checking reassembly and searching for precursor routes." width="820"/>
+  <img src="docs/source/_static/deep_retro_fig1.png" alt="DeepRetro combines template search, language model proposals, molecule checks, vendor lookup and chemist review." width="600"/>
 </p>
 
-<details>
-<summary>How to read the four panels</summary>
+## DeepRetro2 planning modes
 
-**(a) Planning modes.** DeepRetro starts with chemist guidance. AutoSolve automates route search, while Centaur pairs a chemist with the planner for larger targets.
+**AutoSolve** first tries AiZynthFinder. If the search stalls, a language
+model proposes precursors. DeepRetro screens the proposals and repeats the
+search for each remaining precursor.
 
-**(b) Maitotoxin.** The five colored regions mark fragments that can be planned separately.
-
-**(c) Reassembly.** For each proposed cut, identify how the fragments could be joined again. If no reaction supports that step, reconsider the cut.
-
-**(d) AutoSolve.** When template search stalls, an agent proposes reactions. An ensemble of checks screens the proposals before search continues on the remaining fragments.
-
-</details>
+**Centaur** is a research workflow for larger targets. A chemist proposes
+where to split the target and how to rejoin the fragments. AutoSolve then
+searches for a route to each fragment.
 
 ## Route review
 
