@@ -28,6 +28,8 @@ class ReactionStepFeaturizer(dc.feat.Featurizer):
     reactants with a dot. Fingerprints concatenate product features first,
     then reactant features. Graphs combine both sides into one disconnected
     graph; they do not encode an atom mapping or reaction direction.
+    Graph inputs may have surrounding whitespace. Internal whitespace
+    fails the row because RDKit can interpret the rest as a molecule name.
 
     Parameters
     ----------
@@ -233,7 +235,9 @@ class ReactionStepFeaturizer(dc.feat.Featurizer):
         product_smiles, reactants_smiles = datapoint
 
         if self.base_feat_type == "graph":
-            combined_smiles = f"{product_smiles}.{reactants_smiles}"
+            combined_smiles = f"{product_smiles.strip()}.{reactants_smiles.strip()}"
+            if any(char.isspace() for char in combined_smiles):
+                raise ValueError("Expected SMILES without embedded whitespace.")
             return self.base_featurizer.featurize(combined_smiles, **kwargs)[0]
 
         prod_feats = self.base_featurizer.featurize(product_smiles, **kwargs)[0]
