@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from typing import Any, Protocol, runtime_checkable
 
 from deepretro.utils.llm_helpers import Pathway
@@ -78,7 +78,7 @@ def build_ml_checker(classifier: HallucinationPredictor) -> HallucinationChecker
 
 def filter_with_checker(
     product: str,
-    pathways: list[Pathway],
+    pathways: Sequence[Pathway | str],
     explanations: Iterable[str],
     confidence: Iterable[float],
     checker: HallucinationChecker | None,
@@ -89,8 +89,8 @@ def filter_with_checker(
     ----------
     product : str
         Product molecule SMILES.
-    pathways : list[list[str]]
-        Candidate precursor pathways.
+    pathways : sequence of lists or strings
+        A string represents one precursor and is wrapped in a list.
     explanations : Iterable[str]
         Explanations aligned with ``pathways``.
     confidence : Iterable[float]
@@ -126,6 +126,7 @@ def filter_with_checker(
     >>> conf
     [0.3, 0.9]
     """
+    pathways = [_as_pathway(candidate) for candidate in pathways]
     explanation_list = list(explanations)
     confidence_list = list(confidence)
     if len(pathways) != len(explanation_list) or len(pathways) != len(confidence_list):
