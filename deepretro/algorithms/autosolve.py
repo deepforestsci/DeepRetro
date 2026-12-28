@@ -352,8 +352,9 @@ class AutoSolver:
     ) -> tuple[dict[str, Any], bool]:
         """Run a single AZ + LLM retrosynthesis pass without recursion.
 
-        Unlike :meth:`solve`, this does not recurse into the proposed
-        precursors. Each precursor is returned as an unsolved leaf.
+        A successful AZ search returns its full route, which may contain
+        multiple reactions. Only the LLM fallback is limited to one reaction.
+        Its precursors are returned as unsolved leaves.
 
         Parameters
         ----------
@@ -363,7 +364,7 @@ class AutoSolver:
         Returns
         -------
         tuple[dict[str, Any], bool]
-            Route tree (one level deep) and solved flag.
+            Full AZ route or one-level LLM tree and solved flag.
 
         Examples
         --------
