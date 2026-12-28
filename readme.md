@@ -1,61 +1,50 @@
-# DeepRetro - AI-Powered Retrosynthesis Tool
-Find the detailed documentation with tutorials at: https://deep-forest-sciences-deepretro.readthedocs-hosted.com/en/latest/
-<p align="center">
-  <img src="docs/source/_static/deep_retro_fig1.png" alt="DeepRetro Pipeline Overview" width="600"/>
-</p>
+# DeepRetro
 
-<details>
-<summary><strong>DeepRetro Framework Overview</strong> (click to expand)</summary>
+DeepRetro plans a synthesis by working backward from a target molecule.
+Given a SMILES string, it first searches for a route using reaction
+templates in AiZynthFinder. If that search stalls, a language model
+proposes precursors. DeepRetro screens the proposals and checks which
+precursors are available from vendors.
 
-**(a) The DeepRetro framework:** The process starts with a template-based tool. If it fails, an LLM proposes steps, which undergo validation checks. If proposed molecules are not available in a vendor database, the molecule continues in the pipeline. It then moves into an optional human intervention before recursive evaluation.
+For each unavailable precursor, AutoSolve can continue the search
+automatically, or a chemist can guide the next step.
 
-**(b) Molecule checks:** DeepRetro incorporates multiple checks, including Validity checks (valency, allowed atoms), Stability Checks (see Section 5), and Hallucination Checks (verifying that the LLM provides sensible outputs).
+[Documentation and tutorials](https://deep-forest-sciences-deepretro.readthedocs-hosted.com/en/latest/)
 
-**(c) Human interventions:** DeepRetro supports selective regeneration (regenerating erroneous parts), direct interactive guidance (chemists make small changes to fix hallucinations), and other interventions.
-
-**(d) Scalable architecture:** DeepRetro operates a head node that controls several worker nodes. The number of worker nodes can be scaled for complex syntheses.
-
-</details>
-
-Retrosynthesis—the identification of precursor molecules for a target compound—is pivotal for chemical synthesis, but discovering novel pathways beyond predefined templates remains a challenge.
-
-**DeepRetro** is an open-source, hybrid retrosynthesis planning tool that combines the strengths of conventional template-based/MCTS tools with the generative power of Large Language Models (LLMs) in a step-wise, feedback-driven loop.
-
-## Key Features
-
-- **Hybrid Planning:** Integrates standard retrosynthesis tools with LLMs for iterative, stepwise pathway generation.
-- **Dynamic Exploration:** If a standard tool fails, an LLM proposes single-step disconnections, which are rigorously checked for validity, stability, and hallucination.
-- **Recursive Refinement:** Validated precursors are recursively fed back into the pipeline, enabling dynamic pathway exploration and correction.
-- **Human-in-the-Loop:** A graphical user interface (GUI) allows expert chemists to inspect, edit, and provide feedback on generated pathways, controlling hallucinations and AI failures.
-- **Open Source:** The DeepRetro framework and GUI are fully open source, enabling the community to replicate, extend, and apply the tool in drug discovery and materials science.
-
-## How It Works
-
-1. **Attempt Synthesis:** The system first tries to plan a synthesis using a standard tool.
-2. **LLM Assistance:** If unsuccessful, an LLM suggests a single-step retrosynthetic disconnection.
-3. **Rigorous Checks:** Each suggestion is checked for chemical validity, stability, and hallucination.
-4. **Recursive Loop:** Validated precursors are recursively analyzed, allowing for dynamic and corrective exploration.
-5. **Expert Feedback:** Chemists can inspect and refine pathways via the GUI, ensuring reliability and novelty.
+## DeepRetro pipeline
 
 <p align="center">
-  <img src="docs/source/_static/human_procedure.png" alt="Human-in-the-loop Retrosynthesis" width="600"/>
+  <img src="docs/source/_static/deepretro_pipeline.png" alt="For unavailable precursors, AutoSolve continues the search or a chemist guides the next step." width="900"/>
 </p>
 
-<details>
-<summary><strong>Chemist Procedure Overview</strong> (click to expand)</summary>
+## Human in the loop
 
-The chemist submits a molecule (M) to DeepRetro, which then generates multiple candidate routes (R1, ..., Rn). The chemist selects a route Ri and checks its feasibility. If it is not feasible, the chemist goes back and chooses another route Rj. If the first step is feasible, the chemist then evaluates the full pathway. If satisfactory, it is chosen as a final output. If the pathway requires modifications, the chemist chooses between modification options like selective regeneration, direct interactive guidance, or adding a protecting group. The chemist then reruns with the chosen edits, and the iterative procedure is repeated.
+In the web application, a chemist selects a candidate route and checks
+the first step. If it looks infeasible, they can try another route.
+Otherwise, they review the full pathway and decide which steps to keep.
 
-</details>
+For example, if a protecting group is incompatible with a later step,
+the chemist can change it and rerun the search. They can also edit a
+step directly or regenerate just the affected branch while keeping
+the rest of the route.
 
-## What is DeepRetro?
+<p align="center">
+  <img src="docs/source/_static/human_procedure.png" alt="A chemist reviews a route and sends edits back to DeepRetro." width="820"/>
+</p>
 
-DeepRetro performs retrosynthesis analysis by:
-- Taking a target molecule (in SMILES format) as input
-- Using AI models (Claude 3, DeepSeek-R1) to predict possible precursor molecules
-- Integrating with AiZynthFinder for reaction pathway validation
-- Providing interactive visualization of reaction trees
-- Supporting multiple model configurations and validation checks
+## Planning modes
+
+**AutoSolve** treats each unresolved precursor as a new target. It tries
+template search first, then screens model proposals for molecular
+validity, stability, and possible hallucinations. A route is complete
+when all starting materials are available. The proposed reactions still
+need experimental validation.
+
+**Centaur** combines chemist guidance with AutoSolve for larger targets.
+The chemist proposes where to split the target and identifies a reaction
+that could join the fragments again. If no suitable reaction is known,
+they revise the cut before AutoSolve searches for a route to each
+fragment.
 
 ## Quick Setup
 
@@ -67,8 +56,8 @@ DeepRetro performs retrosynthesis analysis by:
 #### Quick Start
 ```bash
 # 1. Clone the repository
-git clone <repository-url>
-cd recursiveLLM
+git clone https://github.com/deepforestsci/DeepRetro.git
+cd DeepRetro
 
 # 2. Set up environment variables
 cp env.example .env
@@ -116,7 +105,7 @@ docker-compose up --build -d
 #### Step 1: Clone and Setup
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/deepforestsci/DeepRetro.git
 cd DeepRetro
 
 # Create conda environment
