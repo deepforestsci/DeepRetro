@@ -69,7 +69,6 @@ export function useViewerActions() {
   const setRuns = useViewerStore((state) => state.setRuns);
   const setHealth = useViewerStore((state) => state.setHealth);
   const setActiveRun = useViewerStore((state) => state.setActiveRun);
-  const setSelectedStep = useViewerStore((state) => state.setSelectedStep);
   const healthAttemptRef = useRef(0);
   const healthTimeoutRef = useRef<number | null>(null);
 
@@ -217,7 +216,6 @@ export function useViewerActions() {
 
       const firstSuccessfulRun = results.find((item) => item.run.status === "success");
       setActiveRun(firstSuccessfulRun?.key ?? results[0]?.key);
-      setSelectedStep("0");
       void healthMutation.mutateAsync();
     },
   });
@@ -328,7 +326,6 @@ export function useViewerActions() {
         },
       }));
       setActiveRun(runKey);
-      setSelectedStep("0");
     },
   });
 
@@ -411,7 +408,6 @@ export function useViewerActions() {
         [key]: run,
       }));
       setActiveRun(key);
-      setSelectedStep("0");
       return key;
     },
     applyStructuredStepEdit: (runKey: string, stepId: string, nextStep: unknown) => {
@@ -455,7 +451,7 @@ export function useViewerActions() {
           lastUpdatedAt: Date.now(),
         },
       }));
-      setSelectedStep("0");
+      setActiveRun(runKey);
     },
     saveRunEdits: (runKey: string) => saveMutation.mutateAsync(runKey),
     partialRerun: (runKey: string, stepId: string) =>
