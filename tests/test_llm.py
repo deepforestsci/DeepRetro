@@ -13,19 +13,11 @@ from src.utils.llm import call_LLM, split_cot_json, split_json_deepseek
 SMALL_SMILE_STRING = "CC(=O)O"
 LARGE_SMILE_STRING = "CC(N)C(=O)NC1=C(C)C=CC=C1C"
 
-def test_call_llm_success():
-    """Tests call_LLM function with valid smile string.
-    
-    Expected output:
-        status_code: 200.
-        res_text: str.
-    """
-    from tests.variables_test import VALID_SMILE_STRING
-
-    status_code, res_text = call_LLM(molecule=LARGE_SMILE_STRING)
-    
-    assert status_code == 200
-    assert isinstance(res_text, str)
+def test_call_llm_success() -> None:
+    """The default Claude request returns a nonempty answer."""
+    status, answer = call_LLM(molecule=LARGE_SMILE_STRING)
+    assert status == 200
+    assert answer.strip()
 
 
 def test_split_cot_json_success():

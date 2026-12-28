@@ -12,25 +12,11 @@ from src.utils.llm import call_LLM
 from tests.variables_test import VALID_SMILE_STRING, DEEPSEEK_FIREWORKS_MODEL, CLAUDE_ADV_MODEL
 
 
-def test_claude_adv_success():
-    """Tests call_LLM function with advance claude model.
-    """
-    status_code, res_text = call_LLM(molecule=VALID_SMILE_STRING,
-                                     LLM=CLAUDE_ADV_MODEL)
-    if not res_text:
-        print("res_text is empty")
-        status_code = 400
-    
-    assert status_code == 200
-
-# OpenAI tests are commented, because OpenAI models are not being used.
-# def test_openai_adv_success():
-
-#     status_code, res_text = call_LLM(molecule=VALID_SMILE_STRING,
-#                                      LLM=OPENAI_MODEL_ADV)
-#     if not res_text:
-#         assert status_code == 404
-#     assert status_code == 200
+def test_claude_adv_success() -> None:
+    """The advanced prompt returns a nonempty Claude answer."""
+    status, answer = call_LLM(molecule=VALID_SMILE_STRING, LLM=CLAUDE_ADV_MODEL)
+    assert status == 200
+    assert answer.strip()
 
 
 def test_deepseek_adv_success():
