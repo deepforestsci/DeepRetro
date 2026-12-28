@@ -15,7 +15,7 @@ flask
 flask_cors
 structlog
 diskcache
-langfuse
+langfuse<3
 joblib
 pytest
 pytest-cov
